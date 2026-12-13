@@ -19,7 +19,7 @@ window.SAMOWAR_EN = {
   "c.stats": "Statistics", "c.stats.d": "Google Analytics: anonymous visitor numbers and clicks.",
   "c.maps": "External media", "c.maps.d": "Show Google Maps directly on the page.",
   "c.deny": "Necessary only", "c.accept": "Accept all", "c.more": "Customise settings", "c.save": "Save selection",
-  "h.kicker": "A place to stay · Cologne-Sülz",
+  "h.kicker": "Samowar Cologne · Café, restaurant &amp; bar in Sülz",
   "h.title": "A little bit<br>like the old days.<em>Simply Samowar.</em>",
   "h.lead": "The first coffee of the morning. Something fresh on your plate. A good evening at the bar. Here, a short visit may happily turn into a long one.",
   "h.cta1": "Discover our menus", "h.insta": "Moments from Samowar", "h.insta2": "Follow us on Instagram",
