@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Reservierung · Samowar Köln</title>
+<link rel="icon" href="assets/img/favicon-32.png" sizes="32x32">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#F7EEE0;font-family:Arial,Helvetica,sans-serif;color:#3D3029}
+  .box{max-width:480px;margin:40px auto;background:#fff;border:1px solid #E0D3BF;border-radius:6px;padding:28px 26px}
+  .head{display:flex;align-items:center;gap:12px;padding-bottom:18px;border-bottom:2px solid #BA9E6C;margin-bottom:22px}
+  .head img{width:26px;height:38px}
+  .head b{font-family:Georgia,"Times New Roman",serif;font-weight:normal;font-size:22px;color:#392A21}
+  .head span{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#735735}
+  .info{background:#F7EEE0;border-left:3px solid #BA9E6C;padding:12px 14px;margin:0 0 18px;line-height:1.55}
+  p{line-height:1.6;margin:0 0 14px}
+  button{background:#49352B;color:#F7EEE0;border:0;border-radius:4px;padding:14px 22px;font-size:16px;cursor:pointer;width:100%}
+  button[disabled]{opacity:.6;cursor:default}
+  .ok{color:#5E7A4A}
+  .err{color:#9A4B32}
+  .foot{margin-top:22px;font-size:12px;color:#8A7A6B}
+  .foot a{color:#735735}
+  @media (max-width:520px){.box{margin:0;border:0;border-radius:0;min-height:100vh}}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="head"><img src="assets/img/mail-logo.png" alt=""><b>Samowar</b><span>Köln-Sülz · Reservierung</span></div>
+  <div id="out"><p>Einen Moment …</p></div>
+  <div class="foot"><a href="./">samowar-koeln.de</a></div>
+</div>
+<script src="assets/js/config.js"></script>
+<script>
+(function () {
+  var API = (window.SAMOWAR_CONFIG || {}).appsScriptUrl;
+  var q = new URLSearchParams(location.search), a = q.get("a"), id = q.get("id") || "";
+  var out = document.getElementById("out");
+  function esc(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function call(action) {
+    return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: action, id: id, for: a }) })
+      .then(function (r) { return r.json(); });
+  }
+  function fail(msg) { out.innerHTML = '<p class="err">' + esc(msg) + "</p>"; }
+
+  var TXT = {
+    de: {
+      missing: "Diese Reservierung wurde nicht gefunden oder der Link ist nicht mehr gültig.",
+      done: "Das ist bereits erledigt.",
+      confirm: ["Möchtest du diese Reservierung bestätigen? Der Gast bekommt eine Bestätigung mit Kalendereintrag.", "Tisch bestätigen"],
+      alt: ["Der Gast bekommt eine höfliche Rückfrage, ob ein anderer Tisch in Ordnung ist.", "Rückfrage senden"],
+      accept: ["Möchten Sie Ihren Tisch verbindlich reservieren? Wir reservieren Ihnen einen anderen Tisch zur gewünschten Zeit.", "Ja, Tisch reservieren"],
+      wait: "Einen Moment …", again: "Nochmal versuchen", error: "Das hat nicht geklappt. Bitte versuchen Sie es erneut.",
+      icsOk: "Der Kalendereintrag wird heruntergeladen. Öffnen Sie die Datei, um den Termin in Ihren Kalender zu übernehmen.",
+      icsBtn: "Kalendereintrag herunterladen",
+    },
+    en: {
+      missing: "This reservation could not be found or the link is no longer valid.",
+      done: "This has already been taken care of.",
+      accept: ["Would you like to confirm your booking? We'll reserve another table for you at the requested time.", "Yes, reserve my table"],
+      wait: "One moment …", again: "Try again", error: "Something went wrong. Please try again.",
+      icsOk: "Your calendar entry is downloading. Open the file to add the booking to your calendar.",
+      icsBtn: "Download calendar entry",
+    },
+  };
+
+  if (!API || !id || ["confirm", "alt", "accept", "ics"].indexOf(a) < 0) return fail(TXT.de.missing);
+
+  // Kalenderdatei (nur für bestätigte Reservierungen)
+  if (a === "ics") {
+    call("ics").then(function (r) {
+      var L = TXT[r && r.en ? "en" : "de"];
+      if (!r || !r.ok) return fail(L.missing);
+      function dl() {
+        var url = URL.createObjectURL(new Blob([r.ics], { type: "text/calendar;charset=utf-8" }));
+        var x = document.createElement("a"); x.href = url; x.download = "samowar-reservierung.ics"; document.body.appendChild(x); x.click(); x.remove();
+      }
+      out.innerHTML = '<div class="info">' + esc(r.info) + "</div><p>" + esc(L.icsOk) + '</p><button id="b">' + esc(L.icsBtn) + "</button>";
+      document.getElementById("b").onclick = dl; dl();
+    }).catch(function () { fail(TXT.de.error); });
+    return;
+  }
+
+  call("info").then(function (r) {
+    var L = TXT[r && r.en && a === "accept" ? "en" : "de"];
+    if (!r || r.state === "missing") return fail(L.missing);
+    var html = '<div class="info">' + esc(r.info) + "</div>";
+    if (r.state === "done") { out.innerHTML = html + "<p>" + esc(L.done) + (a !== "accept" ? " (Status: " + esc(r.status) + ")" : "") + "</p>"; return; }
+    var t = L[a];
+    out.innerHTML = html + "<p>" + esc(t[0]) + '</p><button id="b">' + esc(t[1]) + '</button><p id="m" style="margin-top:16px"></p>';
+    var b = document.getElementById("b"), m = document.getElementById("m");
+    b.onclick = function () {
+      b.disabled = true; b.textContent = L.wait;
+      call(a).then(function (res) {
+        if (!res || !res.ok) throw new Error();
+        b.style.display = "none"; m.className = "ok"; m.textContent = res.msg;
+      }).catch(function () { b.disabled = false; b.textContent = L.again; m.className = "err"; m.textContent = L.error; });
+    };
+  }).catch(function () { fail(TXT.de.error); });
+})();
+</script>
+</body>
+</html>
