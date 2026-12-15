@@ -35,7 +35,7 @@ window.SAMOWAR_EN = {
   "m.kicker": "What would you like?",
   "m.title": "A look<br><em>at our menus.</em>",
   "m.lead": "Discover what we have to eat and drink. Our changing daily dishes are on the board in the café.",
-  "m.c1": "Breakfast", "m.c1p": "For a cosy start – including our special breakfast “Breakfast love”.",
+  "m.c1": "Breakfast", "m.c1p": "For a cosy start to the day.",
   "m.c2": "Food", "m.c2p": "For your appetite – from tarte flambée to pasta.",
   "m.c3": "Drinks", "m.c3p": "To the good moments – coffee, tea, Kölsch &amp; cocktails.",
   "m.c4": "Lieferando", "m.c4p": "Samowar at home – we deliver too.",

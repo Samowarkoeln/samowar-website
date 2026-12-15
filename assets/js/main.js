@@ -16,6 +16,22 @@
   };
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const rich = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+  // Mehrzeiliger Text: Zeilen mit "- " werden zur Zeitenliste ("- 24.12. Heiligabend | 10 – 24 Uhr"), Rest = Absätze
+  const block = (s) => {
+    const out = []; let list = [];
+    const flush = () => { if (list.length) { out.push(`<ul class="hl">${list.join("")}</ul>`); list = []; } };
+    String(s || "").split(/\r?\n/).forEach((ln) => {
+      const t = ln.trim();
+      if (/^[-–•]\s+/.test(t)) {
+        const [l, r = ""] = t.replace(/^[-–•]\s+/, "").split("|").map((x) => x.trim());
+        const m = l.match(/^(\S+)\s*(.*)$/) || [, l, ""];
+        const zu = /geschlossen|closed/i.test(r);
+        list.push(`<li${zu ? ' class="zu"' : ""}><span>${esc(m[1])}${m[2] ? ` <small>${esc(m[2])}</small>` : ""}</span><b>${rich(r)}</b></li>`);
+      } else { flush(); if (t) out.push(`<p>${rich(t)}</p>`); }
+    });
+    flush(); return out.join("");
+  };
+  const expired = (until) => !!until && berlinNow().date > String(until);
   const twoLine = (s) => { const [a, b] = String(s || "").split("|"); return b ? `${esc(a)}<em>${esc(b)}</em>` : esc(a); };
 
   /* ================= Sprache ================= */
@@ -119,7 +135,7 @@
     if (!m || !p) return;
     $('[data-popup="kicker"]', m).textContent = pick(p.kicker);
     $('[data-popup="title"]', m).innerHTML = twoLine(pick(p.title));
-    $('[data-popup="text"]', m).innerHTML = rich(pick(p.text));
+    $('[data-popup="text"]', m).innerHTML = block(pick(p.text));
     $('[data-popup="signature"]', m).textContent = pick(p.signature) || "";
     const b = $('[data-popup="button"]', m);
     b.innerHTML = esc(pick(p.button)) + ' <span class="arr" aria-hidden="true">↗</span>';
@@ -128,7 +144,7 @@
   }
   function initPopup() {
     const m = $("#popup"), p = C.popup;
-    if (!m || !p || !p.active || document.body.dataset.page !== "home") return;
+    if (!m || !p || !p.active || expired(p.until) || document.body.dataset.page !== "home") return;
     const key = "samowar_popup_seen";
     if (store.get(key) === p.id) return;
     let last;
@@ -142,7 +158,11 @@
       $(".modal-close", m).focus(); track("popup_angezeigt", { popup_id: p.id });
     }
     $("[data-close-popup]", m).addEventListener("click", close);
-    $('[data-popup="button"]', m).addEventListener("click", () => store.set(key, p.id));
+    $('[data-popup="button"]', m).addEventListener("click", (e) => {
+      const href = e.currentTarget.getAttribute("href") || "";
+      if (href.startsWith("#")) { e.preventDefault(); close(); const t = document.getElementById(href.slice(1)); if (t) window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 90, behavior: "smooth" }); }
+      else store.set(key, p.id);
+    });
     m.addEventListener("click", (e) => { if (e.target === m) close(); });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && m.classList.contains("show")) close(); });
   }
@@ -411,14 +431,14 @@
   /* ================= Neuigkeiten ================= */
   function renderNews() {
     const list = $("#news-list"); if (!list) return;
-    const items = (C.news || []).slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+    const items = (C.news || []).filter((n) => !expired(n.until)).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
     if (!items.length) { list.innerHTML = `<p class="lead">${T("Gerade gibt es keine Neuigkeiten – schau bald wieder vorbei!", "No news right now – check back soon!")}</p>`; return; }
     list.innerHTML = items.map((n) => {
       const d = n.date ? new Date(n.date + "T12:00:00Z").toLocaleDateString(lang === "en" ? "en-GB" : "de-DE", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : "";
       return `<article>
         <p class="kicker" style="margin:0">${esc(pick(n.kicker))}${d ? ` · <span class="date">${esc(d)}</span>` : ""}</p>
         <h2>${twoLine(pick(n.title))}</h2>
-        <p>${rich(pick(n.text))}</p>
+        <div class="txt">${block(pick(n.text))}</div>
         <p class="sig">${esc(T("Euer Samowar-Team", "Your Samowar team"))}</p>
         ${n.link ? `<a class="btn" href="${esc(n.link)}" data-track="neuigkeit_klick">${esc(pick(n.button) || T("Mehr erfahren", "Learn more"))} <span class="arr">↗</span></a>` : ""}
       </article>`;

@@ -26,25 +26,6 @@ window.SAMOWAR_MENU = [
     legend: "¹ Gluten · ² Milch / Milcherzeugnisse / Laktose · E901–E904, E912, E914 = gewachst · E620–E635 = mit Geschmacksverstärker"
   },
   {
-    id: "fruehstuecksliebe",
-    title: { de: "Frühstücksliebe", en: "Breakfast love" },
-    intro: { de: "Unser Spezialfrühstück – frisch, kreativ, mit Liebe zubereitet. Montag bis Freitag von 10 bis 12 Uhr.",
-             en: "Our special breakfast – fresh, creative, made with love. Monday to Friday, 10 am to 12 noon." },
-    sections: [
-      {
-        title: "Unsere Stullen",
-        note: "wahlweise mit Dinkel- oder Vollkornbrot",
-        items: [
-          { name: "Avocado-Stulle", desc: "Cremiger Avocado-Aufstrich mit Kirschtomaten und Rucola", price: "7,50 €", veg: true },
-          { name: "Avocado & Ei", desc: "Geröstetes Brot mit Avocado, Ei und frischer Kresse", price: "8,90 €", veg: true },
-          { name: "Ziegenkäse & Honig", desc: "Cremiger Ziegenkäse, Rucola, Honig und Walnüsse auf knusprigem Brot", price: "10,00 €", veg: true },
-          { name: "Mozzarella Caprese", desc: "Mozzarella, Tomaten, Basilikum und Balsamico-Creme", price: "9,60 €", veg: true },
-          { name: "Green Garden", desc: "Avocado, Mozzarella, Kirschtomaten, Rucola", price: "10,90 €", veg: true }
-        ]
-      }
-    ]
-  },
-  {
     id: "speisen",
     title: { de: "Speisen", en: "Food" },
     pdf: "assets/pdf/samowar-speisekarte.pdf",

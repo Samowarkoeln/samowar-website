@@ -46,32 +46,36 @@ window.SAMOWAR_CONFIG = {
   lastBookingBeforeClose: 60, // letzte Reservierung X Minuten vor Schluss (60 → bis 23:00 Uhr)
 
   // --- Pop-up ---
+  // Text: Zeilen mit "- " werden zur Zeitenliste ("- 24.12. Heiligabend | 10 – 24 Uhr")
+  // until: letzter Tag, an dem es angezeigt wird (danach verschwindet es automatisch)
   popup: {
     active: true,
-    id: "fruehstueck-2026-11",  // neue ID = Pop-up erscheint bei allen wieder
-    kicker: { de: "Neu im Samowar", en: "New at Samowar" },
-    title: { de: "Liebe Gäste,|Zeit für Frühstück.", en: "Dear guests,|time for breakfast." },
+    id: "feiertage-2026",  // neue ID = Pop-up erscheint bei allen wieder
+    until: "2027-01-01",
+    kicker: { de: "Weihnachten & Neujahr", en: "Christmas & New Year" },
+    title: { de: "Unsere Öffnungszeiten|über die Feiertage", en: "Our opening hours|over the holidays" },
     text: {
-      de: "Unser kleines Spezialfrühstück bieten wir euch **Montag bis Freitag** von **10 bis 12 Uhr** an. Wir freuen uns auf euren Besuch!",
-      en: "Our little special breakfast is served **Monday to Friday** from **10 am to 12 noon**. We look forward to your visit!"
+      de: "- 24.12. Heiligabend | 10 – 24 Uhr\n- 25.12. 1. Weihnachtstag | 10 – 24 Uhr\n- 26.12. 2. Weihnachtstag | 10 – 24 Uhr\n- 31.12. Silvester | geschlossen\n- 01.01. Neujahr | 11 – 24 Uhr\nWir wünschen allen Gästen frohe Weihnachten und ein glückliches neues Jahr!",
+      en: "- 24/12 Christmas Eve | 10 am – midnight\n- 25/12 Christmas Day | 10 am – midnight\n- 26/12 Boxing Day | 10 am – midnight\n- 31/12 New Year's Eve | closed\n- 01/01 New Year's Day | 11 am – midnight\nWe wish all our guests a merry Christmas and a happy New Year!"
     },
     signature: { de: "Euer Samowar-Team", en: "Your Samowar team" },
-    button: { de: "Zum Spezialfrühstück", en: "See our special breakfast" },
-    link: "karte.html#fruehstuecksliebe"
+    button: { de: "Tisch reservieren", en: "Book a table" },
+    link: "#reservieren"
   },
 
   // --- Neuigkeiten (neueste zuerst) ---
   news: [
     {
-      date: "2026-11-01",
-      kicker: { de: "Frühstücksliebe", en: "Breakfast love" },
-      title: { de: "Zeit für einen|gemütlichen Morgen.", en: "Time for a|slow morning." },
+      date: "2026-12-15",
+      until: "2027-01-01",
+      kicker: { de: "Weihnachten & Neujahr", en: "Christmas & New Year" },
+      title: { de: "Unsere Öffnungszeiten|über die Feiertage", en: "Our opening hours|over the holidays" },
       text: {
-        de: "Liebe Gäste, unser kleines Spezialfrühstück wartet auf euch: **Montag bis Freitag von 10 bis 12 Uhr.** Nehmt euch Zeit für einen guten Start in den Tag – mit einem leckeren Frühstück und einer Pause im Samowar.",
-        en: "Dear guests, our little special breakfast is waiting for you: **Monday to Friday, 10 am to 12 noon.** Take your time for a good start to the day – with a tasty breakfast and a break at Samowar."
+        de: "Liebe Gäste, auch über die Feiertage sind wir für euch da:\n- 24.12. Heiligabend | 10 – 24 Uhr\n- 25.12. 1. Weihnachtstag | 10 – 24 Uhr\n- 26.12. 2. Weihnachtstag | 10 – 24 Uhr\n- 31.12. Silvester | geschlossen\n- 01.01. Neujahr | 11 – 24 Uhr\nWir wünschen allen Gästen frohe Weihnachten und ein glückliches neues Jahr!",
+        en: "Dear guests, we are here for you over the holidays too:\n- 24/12 Christmas Eve | 10 am – midnight\n- 25/12 Christmas Day | 10 am – midnight\n- 26/12 Boxing Day | 10 am – midnight\n- 31/12 New Year's Eve | closed\n- 01/01 New Year's Day | 11 am – midnight\nWe wish all our guests a merry Christmas and a happy New Year!"
       },
-      button: { de: "Spezialfrühstück ansehen", en: "See our special breakfast" },
-      link: "karte.html#fruehstuecksliebe"
+      button: { de: "Tisch reservieren", en: "Book a table" },
+      link: "index.html#reservieren"
     }
   ]
 };

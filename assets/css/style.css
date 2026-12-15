@@ -459,3 +459,13 @@ html[lang="en"] .en-note { display: block; }
 .menu-intro { font: italic 400 19px/1.45 var(--serif); color: var(--ink); max-width: 36em; margin: -8px 0 28px; }
 .reserve--solo { display: block; max-width: 680px; }
 @media (min-width: 980px) { .reserve--solo { grid-template-columns: none; } }
+
+/* Zeitenliste (Pop-up / Neuigkeiten), z. B. Feiertags-Öffnungszeiten */
+.hl { list-style: none; padding: 0; margin: 4px 0 18px; text-align: left; }
+.hl li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 9px 2px; border-bottom: 1px solid var(--line); font: 400 15px var(--sans); color: var(--ink); }
+.hl li:last-child { border-bottom: 0; }
+.hl b { font-weight: 600; white-space: nowrap; }
+.hl .zu b { color: var(--warn); }
+.hl small { display: block; color: var(--muted); font-size: 12.5px; }
+.modal-card .txt p, .news .txt p { margin: 0 0 12px; }
+.news .hl { max-width: 460px; }
