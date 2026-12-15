@@ -483,6 +483,9 @@
       const d = await r.json();
       const allowed = ["popup", "news", "hours", "hoursText", "specialDays", "specialNotice"];
       const clean = {}; allowed.forEach((k) => { if (d && d[k] !== undefined) clean[k] = d[k]; });
+      // Ablaufdatum aus config.js übernehmen, falls die Tabelle keins liefert (gleiche Pop-up-Version / gleiches Datum)
+      if (clean.popup && !clean.popup.until && C.popup && C.popup.until && clean.popup.id === C.popup.id) clean.popup.until = C.popup.until;
+      if (Array.isArray(clean.news)) clean.news.forEach((n) => { if (!n.until) { const f = (C.news || []).find((x) => x.date === n.date && x.until); if (f) n.until = f.until; } });
       Object.assign(C, clean);
       try { sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), d: clean })); } catch (e) {}
     } catch (e) { /* Fallback: Werte aus config.js */ }
