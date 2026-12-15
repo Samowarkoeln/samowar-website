@@ -26,7 +26,7 @@
         const [l, r = ""] = t.replace(/^[-–•]\s+/, "").split("|").map((x) => x.trim());
         const m = l.match(/^(\S+)\s*(.*)$/) || [, l, ""];
         const zu = /geschlossen|closed/i.test(r);
-        list.push(`<li${zu ? ' class="zu"' : ""}><span>${esc(m[1])}${m[2] ? ` <small>${esc(m[2])}</small>` : ""}</span><b>${rich(r)}</b></li>`);
+        list.push(`<li${zu ? ' class="zu"' : ""}><span><span class="d">${esc(m[1])}</span>${m[2] ? ` <small>${esc(m[2])}</small>` : ""}</span><b>${rich(r)}</b></li>`);
       } else { flush(); if (t) out.push(`<p>${rich(t)}</p>`); }
     });
     flush(); return out.join("");
