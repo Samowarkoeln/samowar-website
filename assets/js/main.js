@@ -281,27 +281,32 @@
         `<option value="mehr">${T(`Mehr als ${C.maxGuestsOnline} Personen`, `More than ${C.maxGuestsOnline} guests`)}</option>`;
       guests.value = v;
     }
-    // Freie Uhrzeit (Drehrad auf dem Handy) – nur innerhalb der Öffnungszeiten
+    // Uhrzeit als Auswahl im Viertelstunden-Takt (auf dem Handy als Drehrad), nur in den Reservierungszeiten
     const hm = (t) => `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
+    const STEP = C.reserveStep || 15;
     function timeRange(d) {
       if (!d) return null;
       const h = hoursFor(d, new Date(d + "T12:00:00Z").getUTCDay());
       if (!h) return null;
-      let from = toMin(h[0]);
-      const to = Math.min(toMin(h[1]) - C.lastBookingBeforeClose, 23 * 60 + 59);
-      if (d === berlinNow().date) from = Math.max(from, Math.ceil((berlinNow().min + 60) / 5) * 5);
+      let from = toMin(h[0]) + (C.reserveAfterOpen ?? 15);
+      let to = Math.min(toMin(h[1]) - C.lastBookingBeforeClose, toMin(C.reserveLatest || "21:00"));
+      if (d === berlinNow().date) from = Math.max(from, berlinNow().min + 60);
+      from = Math.ceil(from / STEP) * STEP; to = Math.floor(to / STEP) * STEP;
       return from <= to ? { from, to } : null;
     }
     function fillTimes() {
-      const r = timeRange(date.value);
-      time.min = r ? hm(r.from) : ""; time.max = r ? hm(r.to) : "";
+      const r = timeRange(date.value), v = time.value;
+      let html = `<option value="">${esc(date.value ? (r ? T("Bitte auswählen", "Please choose") : T("Keine Zeit verfügbar", "No time available")) : T("Erst Datum wählen", "Choose a date first"))}</option>`;
+      if (r) for (let t = r.from; t <= r.to; t += STEP) html += `<option value="${hm(t)}">${hm(t)} ${T("Uhr", "")}</option>`;
+      time.innerHTML = html;
+      if (v && $(`option[value="${v}"]`, time)) time.value = v;
       const hint = $("[data-time-hint]");
       if (hint) hint.textContent = r ? T(`Möglich: ${hm(r.from)}–${hm(r.to)} Uhr`, `Possible: ${hm(r.from)}–${hm(r.to)}`) : "";
     }
     function validateTime() {
       const r = timeRange(date.value), v = time.value;
       if (!v) { setErr(time, true, T("Bitte wähle eine Uhrzeit.", "Please choose a time.")); return false; }
-      if (r) { const m = toMin(v); if (m < r.from || m > r.to) { setErr(time, true, T(`Bitte eine Uhrzeit zwischen ${hm(r.from)} und ${hm(r.to)} Uhr wählen.`, `Please choose a time between ${hm(r.from)} and ${hm(r.to)}.`)); return false; } }
+      if (r) { const m = toMin(v); if (m < r.from || m > r.to || m % STEP) { setErr(time, true, T(`Bitte eine Uhrzeit zwischen ${hm(r.from)} und ${hm(r.to)} Uhr wählen.`, `Please choose a time between ${hm(r.from)} and ${hm(r.to)}.`)); return false; } }
       setErr(time, false); return true;
     }
     form._refresh = () => { fillGuests(); fillTimes(); };

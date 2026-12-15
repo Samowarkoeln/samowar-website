@@ -44,6 +44,9 @@ window.SAMOWAR_CONFIG = {
   // --- Reservierung ---
   maxGuestsOnline: 10,       // darüber: Hinweis "nur nach Absprache"
   lastBookingBeforeClose: 60, // letzte Reservierung X Minuten vor Schluss (60 → bis 23:00 Uhr)
+  reserveStep: 15,              // Uhrzeiten im Viertelstunden-Takt
+  reserveAfterOpen: 15,         // erste Reservierung 15 Min. nach Öffnung (10:15)
+  reserveLatest: "21:00",       // späteste Reservierung
 
   // --- Pop-up ---
   // Text: Zeilen mit "- " werden zur Zeitenliste ("- 24.12. Heiligabend | 10 – 24 Uhr")
